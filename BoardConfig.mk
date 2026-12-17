@@ -20,7 +20,7 @@ COMMON_PATH := device/samsung/msm8974-common
 include device/samsung/msm8974-common/BoardConfigCommon.mk
 
 # Bluetooth
-BOARD_CUSTOM_BT_CONFIG := $(COMMON_PATH)/bluetooth/vnd_klte.txt
+$(call soong_config_set,brcm_libbt,custom_bt_config,//$(COMMON_PATH):vnd_klte.txt)
 BOARD_HAVE_SAMSUNG_BLUETOOTH := true
 
 # Build Fingerprint
@@ -44,14 +44,14 @@ TARGET_VENDOR_PROP += $(DEVICE_PATH)/vendor.prop
 BOARD_CUSTOM_RECOVERY_KEYMAPPING := ../../$(COMMON_PATH)/recovery/recovery_keys.c
 
 # Legacy BLOB Support
-TARGET_LD_SHIM_LIBS += \
+SHIM_LIBS += \
     /system/vendor/lib/libril-qc-qmi-1.so|libril_shim.so
 
 # Include
 TARGET_SPECIFIC_HEADER_PATH := $(COMMON_PATH)/klte-include
 
 # Init
-TARGET_INIT_VENDOR_LIB := //$(DEVICE_PATH):libinit_klte
+$(call soong_config_set,libinit,vendor_init_lib,//$(DEVICE_PATH):libinit_klte)
 
 # Fingerprint
 include $(COMMON_PATH)/fingerprint/board.mk
@@ -65,3 +65,7 @@ include $(COMMON_PATH)/radio/single/board.mk
 # inherit from the proprietary version
 include vendor/samsung/klte/BoardConfigVendor.mk
 include vendor/samsung/klte-common/BoardConfigVendor.mk
+
+# Bionic: the linker splits shim entries on ':', so join them into one line
+$(call soong_config_set,bionic,ld_shim_libs,"$(subst $(space),:,$(strip $(SHIM_LIBS)))")
+$(call soong_config_set,bionic,sdk_version_overrides,"$(strip $(SDK_VERSION_OVERRIDES))")
