@@ -15,6 +15,10 @@
 # limitations under the License.
 #
 
+# No dynamic partitions (Odin download mode): fastbootd is dead weight and pushes
+# recovery.img past the OTA 99% size check. Must be set before vendor/lineage config.
+TARGET_DISABLE_FASTBOOTD := true
+
 # Inherit some common LineageOS stuff.
 $(call inherit-product, vendor/lineage/config/common_full_go_phone.mk)
 
